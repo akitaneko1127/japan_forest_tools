@@ -3,6 +3,8 @@
 Japan Forest Tools - Main Dialog
 """
 
+from ..translation import translate as _en, matches_layer_name, uses_english
+
 import json
 
 from qgis.PyQt.QtWidgets import (
@@ -51,8 +53,8 @@ class MainDialog(QDialog):
 
     def setup_ui(self):
         """Setup UI."""
-        self.setWindowTitle("Japan Forest Tools - 森林データ取得")
-        self.setMinimumSize(550, 700)
+        self.setWindowTitle("Japan Forest Tools")
+        self.setMinimumSize(860 if uses_english() else 550, 760 if uses_english() else 700)
         layout = QVBoxLayout(self)
 
         # Tab widget
@@ -62,27 +64,27 @@ class MainDialog(QDialog):
         # Tab 1: Forest Agency Open Data
         self.tab_rinnya = QWidget()
         self.setup_rinnya_tab()
-        self.tabs.addTab(self.tab_rinnya, "林野庁オープンデータ")
+        self.tabs.addTab(self.tab_rinnya, _en("林野庁オープンデータ"))
 
         # Tab 2: National Land Information
         self.tab_kokudo = QWidget()
         self.setup_kokudo_tab()
-        self.tabs.addTab(self.tab_kokudo, "国土数値情報")
+        self.tabs.addTab(self.tab_kokudo, _en("国土数値情報"))
 
         # Tab 3: Forest Planning Data (林班・小班)
         self.tab_forest_plan = QWidget()
         self.setup_forest_plan_tab()
-        self.tabs.addTab(self.tab_forest_plan, "森林計画図")
+        self.tabs.addTab(self.tab_forest_plan, _en("森林計画図"))
 
         # Tab 4: OSM Forest Roads
         self.tab_osm = QWidget()
         self.setup_osm_tab()
-        self.tabs.addTab(self.tab_osm, "OSM林道データ")
+        self.tabs.addTab(self.tab_osm, _en("OSM林道データ"))
 
         # Tab 5: Settings
         self.tab_settings = QWidget()
         self.setup_settings_tab()
-        self.tabs.addTab(self.tab_settings, "設定")
+        self.tabs.addTab(self.tab_settings, _en("設定"))
 
         # Progress
         self.progress_label = QLabel("")
@@ -91,7 +93,7 @@ class MainDialog(QDialog):
         # Buttons
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
-        self.btn_close = QPushButton("閉じる")
+        self.btn_close = QPushButton(_en("閉じる"))
         self.btn_close.clicked.connect(self.close)
         btn_layout.addWidget(self.btn_close)
         layout.addLayout(btn_layout)
@@ -101,16 +103,16 @@ class MainDialog(QDialog):
         layout = QVBoxLayout(self.tab_rinnya)
 
         # Current view info
-        view_info = QLabel("※ 現在の表示範囲のデータのみ取得します")
+        view_info = QLabel(_en("※ 現在の表示範囲のデータのみ取得します"))
         view_info.setStyleSheet("color: #006400; font-weight: bold;")
         layout.addWidget(view_info)
 
         # Prefecture detection
-        detect_group = QGroupBox("都道府県")
+        detect_group = QGroupBox(_en("都道府県"))
         detect_layout = QVBoxLayout(detect_group)
 
         detect_btn_layout = QHBoxLayout()
-        self.btn_detect_rinnya = QPushButton("現在地から検出")
+        self.btn_detect_rinnya = QPushButton(_en("現在地から検出"))
         detect_btn_layout.addWidget(self.btn_detect_rinnya)
         self.pref_combo_rinnya = QComboBox()
         self.pref_combo_rinnya.setMinimumWidth(150)
@@ -125,42 +127,42 @@ class MainDialog(QDialog):
         layout.addWidget(detect_group)
 
         # Data selection
-        data_group = QGroupBox("データ選択")
+        data_group = QGroupBox(_en("データ選択"))
         data_layout = QVBoxLayout(data_group)
 
         # Tree species
-        self.cb_tree_species = QCheckBox("樹種ポリゴン")
+        self.cb_tree_species = QCheckBox(_en("樹種ポリゴン"))
         data_layout.addWidget(self.cb_tree_species)
 
         # Tree species format selection
         tree_format_layout = QHBoxLayout()
         tree_format_layout.setContentsMargins(20, 0, 0, 0)
-        tree_format_layout.addWidget(QLabel("形式:"))
+        tree_format_layout.addWidget(QLabel(_en("形式:")))
         self.combo_tree_format = QComboBox()
-        self.combo_tree_format.addItem("ベクトルタイル（高速・凡例簡略）", "xyz")
-        self.combo_tree_format.addItem("GeoPackage（低速・凡例完全）", "gpkg")
+        self.combo_tree_format.addItem(_en("ベクトルタイル（高速・凡例簡略）"), "xyz")
+        self.combo_tree_format.addItem(_en("GeoPackage（低速・凡例完全）"), "gpkg")
         self.combo_tree_format.setCurrentIndex(0)
         tree_format_layout.addWidget(self.combo_tree_format)
         tree_format_layout.addStretch()
         data_layout.addLayout(tree_format_layout)
 
         self.tree_format_note = QLabel(
-            "　※ベクトルタイル：即時表示、凡例は樹種名のみ\n"
-            "　※GeoPackage：ダウンロード必要、属性情報完全"
+            _en("　※ベクトルタイル：即時表示、凡例は樹種名のみ\n"
+            "　※GeoPackage：ダウンロード必要、属性情報完全")
         )
         self.tree_format_note.setStyleSheet("color: gray; font-size: 9px;")
         data_layout.addWidget(self.tree_format_note)
 
         # Forest planning region selection (for GeoPackage)
-        self.gpkg_region_group = QGroupBox("森林計画区（GeoPackage選択時）")
+        self.gpkg_region_group = QGroupBox(_en("森林計画区（GeoPackage選択時）"))
         gpkg_region_layout = QVBoxLayout(self.gpkg_region_group)
 
-        gpkg_region_note = QLabel("※ ダウンロードする森林計画区を選択できます")
+        gpkg_region_note = QLabel(_en("※ ダウンロードする森林計画区を選択できます"))
         gpkg_region_note.setStyleSheet("color: gray; font-size: 9px;")
         gpkg_region_layout.addWidget(gpkg_region_note)
 
         # Button to fetch region list
-        self.btn_fetch_regions = QPushButton("森林計画区一覧を取得")
+        self.btn_fetch_regions = QPushButton(_en("森林計画区一覧を取得"))
         self.btn_fetch_regions.setMaximumWidth(200)
         gpkg_region_layout.addWidget(self.btn_fetch_regions)
 
@@ -178,10 +180,10 @@ class MainDialog(QDialog):
 
         # Select all / none buttons
         region_btn_layout = QHBoxLayout()
-        self.btn_select_all_regions = QPushButton("全選択")
-        self.btn_select_all_regions.setMaximumWidth(80)
-        self.btn_select_none_regions = QPushButton("全解除")
-        self.btn_select_none_regions.setMaximumWidth(80)
+        self.btn_select_all_regions = QPushButton(_en("全選択"))
+        self.btn_select_all_regions.setMaximumWidth(110 if uses_english() else 80)
+        self.btn_select_none_regions = QPushButton(_en("全解除"))
+        self.btn_select_none_regions.setMaximumWidth(110 if uses_english() else 80)
         region_btn_layout.addWidget(self.btn_select_all_regions)
         region_btn_layout.addWidget(self.btn_select_none_regions)
         region_btn_layout.addStretch()
@@ -195,9 +197,9 @@ class MainDialog(QDialog):
         self.available_gpkg_urls = []  # Store URLs for selected regions
 
         # Tile data
-        self.cb_dem = QCheckBox("DEM（数値標高モデル）")
-        self.cb_cs_map = QCheckBox("CS立体図（微地形表現図）")
-        self.cb_slope = QCheckBox("傾斜区分図")
+        self.cb_dem = QCheckBox(_en("DEM（数値標高モデル）"))
+        self.cb_cs_map = QCheckBox(_en("CS立体図（微地形表現図）"))
+        self.cb_slope = QCheckBox(_en("傾斜区分図"))
 
         data_layout.addWidget(self.cb_dem)
         data_layout.addWidget(self.cb_cs_map)
@@ -206,7 +208,7 @@ class MainDialog(QDialog):
         layout.addWidget(data_group)
 
         # Download button
-        self.btn_download_rinnya = QPushButton("選択データを取得")
+        self.btn_download_rinnya = QPushButton(_en("選択データを取得"))
         self.btn_download_rinnya.setMinimumHeight(40)
         self.btn_download_rinnya.setStyleSheet("font-weight: bold;")
         layout.addWidget(self.btn_download_rinnya)
@@ -218,16 +220,16 @@ class MainDialog(QDialog):
         layout = QVBoxLayout(self.tab_kokudo)
 
         # Current view info
-        view_info = QLabel("※ 現在の表示範囲のデータのみ取得します")
+        view_info = QLabel(_en("※ 現在の表示範囲のデータのみ取得します"))
         view_info.setStyleSheet("color: #006400; font-weight: bold;")
         layout.addWidget(view_info)
 
         # Prefecture detection
-        detect_group = QGroupBox("都道府県")
+        detect_group = QGroupBox(_en("都道府県"))
         detect_layout = QVBoxLayout(detect_group)
 
         detect_btn_layout = QHBoxLayout()
-        self.btn_detect_kokudo = QPushButton("現在地から検出")
+        self.btn_detect_kokudo = QPushButton(_en("現在地から検出"))
         detect_btn_layout.addWidget(self.btn_detect_kokudo)
         self.pref_combo_kokudo = QComboBox()
         self.pref_combo_kokudo.setMinimumWidth(150)
@@ -238,23 +240,23 @@ class MainDialog(QDialog):
         layout.addWidget(detect_group)
 
         # Data selection
-        data_group = QGroupBox("データ選択")
+        data_group = QGroupBox(_en("データ選択"))
         data_layout = QVBoxLayout(data_group)
 
-        self.cb_national_forest = QCheckBox("国有林野データ（林班・小班区画）")
-        self.cb_forest_area = QCheckBox("森林地域データ")
+        self.cb_national_forest = QCheckBox(_en("国有林野データ（林班・小班区画）"))
+        self.cb_forest_area = QCheckBox(_en("森林地域データ"))
 
         data_layout.addWidget(self.cb_national_forest)
         data_layout.addWidget(self.cb_forest_area)
 
-        kokudo_note = QLabel("※ データは表示範囲に絞り込まれます\n※ 国有林野データには林班・小班の境界が含まれます")
+        kokudo_note = QLabel(_en("※ データは表示範囲に絞り込まれます\n※ 国有林野データには林班・小班の境界が含まれます"))
         kokudo_note.setStyleSheet("color: gray; font-size: 10px;")
         data_layout.addWidget(kokudo_note)
 
         layout.addWidget(data_group)
 
         # Download button
-        self.btn_download_kokudo = QPushButton("選択データを取得")
+        self.btn_download_kokudo = QPushButton(_en("選択データを取得"))
         self.btn_download_kokudo.setMinimumHeight(40)
         self.btn_download_kokudo.setStyleSheet("font-weight: bold;")
         layout.addWidget(self.btn_download_kokudo)
@@ -266,16 +268,16 @@ class MainDialog(QDialog):
         layout = QVBoxLayout(self.tab_forest_plan)
 
         # Current view info
-        view_info = QLabel("※ 現在の表示範囲のデータのみ取得します")
+        view_info = QLabel(_en("※ 現在の表示範囲のデータのみ取得します"))
         view_info.setStyleSheet("color: #006400; font-weight: bold;")
         layout.addWidget(view_info)
 
         # Prefecture selection
-        pref_group = QGroupBox("都道府県")
+        pref_group = QGroupBox(_en("都道府県"))
         pref_layout = QVBoxLayout(pref_group)
 
         detect_btn_layout = QHBoxLayout()
-        self.btn_detect_forest_plan = QPushButton("現在地から検出")
+        self.btn_detect_forest_plan = QPushButton(_en("現在地から検出"))
         detect_btn_layout.addWidget(self.btn_detect_forest_plan)
         self.pref_combo_forest_plan = QComboBox()
         self.pref_combo_forest_plan.setMinimumWidth(150)
@@ -290,13 +292,13 @@ class MainDialog(QDialog):
         layout.addWidget(pref_group)
 
         # Data type selection - Radio buttons (one at a time)
-        data_group = QGroupBox("表示タイプ")
+        data_group = QGroupBox(_en("表示タイプ"))
         data_layout = QVBoxLayout(data_group)
 
         from qgis.PyQt.QtWidgets import QRadioButton, QButtonGroup
 
-        self.rb_forest_shohan = QRadioButton("小班（小区画 - 個別ポリゴン表示）")
-        self.rb_forest_rinpan = QRadioButton("林班（大区画 - 林班番号で集約表示）")
+        self.rb_forest_shohan = QRadioButton(_en("小班（小区画 - 個別ポリゴン表示）"))
+        self.rb_forest_rinpan = QRadioButton(_en("林班（大区画 - 林班番号で集約表示）"))
         self.rb_forest_shohan.setChecked(True)
 
         # Group radio buttons
@@ -308,10 +310,10 @@ class MainDialog(QDialog):
         data_layout.addWidget(self.rb_forest_rinpan)
 
         forest_plan_note = QLabel(
-            "※ 対応都道府県: 長崎県、熊本県、栃木県（渡良瀬川地域）\n"
+            _en("※ 対応都道府県: 長崎県、熊本県、栃木県（渡良瀬川地域）\n"
             "※ 初回はダウンロードに時間がかかります（数十～数百MB）\n"
             "※ 小班: 元データのポリゴンをそのまま表示\n"
-            "※ 林班: 林班番号で集約した大きな区画を表示"
+            "※ 林班: 林班番号で集約した大きな区画を表示")
         )
         forest_plan_note.setStyleSheet("color: gray; font-size: 10px;")
         data_layout.addWidget(forest_plan_note)
@@ -319,7 +321,7 @@ class MainDialog(QDialog):
         layout.addWidget(data_group)
 
         # Download button
-        self.btn_download_forest_plan = QPushButton("森林計画図を取得")
+        self.btn_download_forest_plan = QPushButton(_en("森林計画図を取得"))
         self.btn_download_forest_plan.setMinimumHeight(40)
         self.btn_download_forest_plan.setStyleSheet("font-weight: bold;")
         layout.addWidget(self.btn_download_forest_plan)
@@ -331,29 +333,29 @@ class MainDialog(QDialog):
         layout = QVBoxLayout(self.tab_osm)
 
         # Current view info
-        view_info = QLabel("※ 現在の表示範囲からOSMの林道・作業道を取得します")
+        view_info = QLabel(_en("※ 現在の表示範囲からOSMの林道・作業道を取得します"))
         view_info.setStyleSheet("color: #006400; font-weight: bold;")
         layout.addWidget(view_info)
 
         # Road type selection
-        type_group = QGroupBox("道路種別")
+        type_group = QGroupBox(_en("道路種別"))
         type_layout = QVBoxLayout(type_group)
 
-        self.cb_osm_track = QCheckBox("track（林道・農道）")
+        self.cb_osm_track = QCheckBox(_en("track（林道・農道）"))
         self.cb_osm_track.setChecked(True)
-        self.cb_osm_path = QCheckBox("path（作業道・歩道）")
+        self.cb_osm_path = QCheckBox(_en("path（作業道・歩道）"))
 
         type_layout.addWidget(self.cb_osm_track)
         type_layout.addWidget(self.cb_osm_path)
 
-        osm_note = QLabel("※ 表示範囲が広いとデータ量が多くなります")
+        osm_note = QLabel(_en("※ 表示範囲が広いとデータ量が多くなります"))
         osm_note.setStyleSheet("color: gray; font-size: 10px;")
         type_layout.addWidget(osm_note)
 
         layout.addWidget(type_group)
 
         # Download button
-        self.btn_download_osm = QPushButton("OSM林道データを取得")
+        self.btn_download_osm = QPushButton(_en("OSM林道データを取得"))
         self.btn_download_osm.setMinimumHeight(40)
         self.btn_download_osm.setStyleSheet("font-weight: bold;")
         layout.addWidget(self.btn_download_osm)
@@ -365,16 +367,16 @@ class MainDialog(QDialog):
         layout = QVBoxLayout(self.tab_settings)
 
         # Transparency controls
-        opacity_group = QGroupBox("透過度設定")
+        opacity_group = QGroupBox(_en("透過度設定"))
         opacity_layout = QVBoxLayout(opacity_group)
 
-        opacity_note_top = QLabel("読み込み後のレイヤにリアルタイム適用されます")
+        opacity_note_top = QLabel(_en("読み込み後のレイヤにリアルタイム適用されます"))
         opacity_note_top.setStyleSheet("color: #006400; font-size: 11px;")
         opacity_layout.addWidget(opacity_note_top)
 
         # Tree species polygon opacity
         tree_opacity_layout = QHBoxLayout()
-        tree_opacity_layout.addWidget(QLabel("樹種ポリゴン:"))
+        tree_opacity_layout.addWidget(QLabel(_en("樹種ポリゴン:")))
         self.slider_tree_opacity = QSlider(Qt.Horizontal)
         self.slider_tree_opacity.setRange(0, 100)
         self.slider_tree_opacity.setValue(70)
@@ -406,7 +408,7 @@ class MainDialog(QDialog):
 
         # CS map opacity
         cs_opacity_layout = QHBoxLayout()
-        cs_opacity_layout.addWidget(QLabel("CS立体図:"))
+        cs_opacity_layout.addWidget(QLabel(_en("CS立体図:")))
         self.slider_cs_opacity = QSlider(Qt.Horizontal)
         self.slider_cs_opacity.setRange(0, 100)
         self.slider_cs_opacity.setValue(100)
@@ -422,7 +424,7 @@ class MainDialog(QDialog):
 
         # Slope map opacity
         slope_opacity_layout = QHBoxLayout()
-        slope_opacity_layout.addWidget(QLabel("傾斜区分図:"))
+        slope_opacity_layout.addWidget(QLabel(_en("傾斜区分図:")))
         self.slider_slope_opacity = QSlider(Qt.Horizontal)
         self.slider_slope_opacity.setRange(0, 100)
         self.slider_slope_opacity.setValue(100)
@@ -439,20 +441,20 @@ class MainDialog(QDialog):
         layout.addWidget(opacity_group)
 
         # CS立体図の色設定
-        cs_color_group = QGroupBox("CS立体図 色設定")
+        cs_color_group = QGroupBox(_en("CS立体図 色設定"))
         cs_color_layout = QVBoxLayout(cs_color_group)
 
-        cs_color_note = QLabel("CS立体図のレイヤに色を付けて表示します")
+        cs_color_note = QLabel(_en("CS立体図のレイヤに色を付けて表示します"))
         cs_color_note.setStyleSheet("color: #006400; font-size: 11px;")
         cs_color_layout.addWidget(cs_color_note)
 
         cs_color_select_layout = QHBoxLayout()
-        cs_color_select_layout.addWidget(QLabel("表示色:"))
+        cs_color_select_layout.addWidget(QLabel(_en("表示色:")))
         self.combo_cs_color = QComboBox()
-        self.combo_cs_color.addItem("デフォルト（元の色）", "default")
-        self.combo_cs_color.addItem("赤", "red")
-        self.combo_cs_color.addItem("緑", "green")
-        self.combo_cs_color.addItem("青", "blue")
+        self.combo_cs_color.addItem(_en("デフォルト（元の色）"), "default")
+        self.combo_cs_color.addItem(_en("赤"), "red")
+        self.combo_cs_color.addItem(_en("緑"), "green")
+        self.combo_cs_color.addItem(_en("青"), "blue")
         self.combo_cs_color.setCurrentIndex(0)
         cs_color_select_layout.addWidget(self.combo_cs_color)
         cs_color_select_layout.addStretch()
@@ -461,12 +463,12 @@ class MainDialog(QDialog):
         layout.addWidget(cs_color_group)
 
         # 国土数値情報の透過度設定
-        kokudo_opacity_group = QGroupBox("国土数値情報")
+        kokudo_opacity_group = QGroupBox(_en("国土数値情報"))
         kokudo_opacity_layout = QVBoxLayout(kokudo_opacity_group)
 
         # 国有林野 opacity
         national_forest_layout = QHBoxLayout()
-        national_forest_layout.addWidget(QLabel("国有林野:"))
+        national_forest_layout.addWidget(QLabel(_en("国有林野:")))
         self.slider_national_forest_opacity = QSlider(Qt.Horizontal)
         self.slider_national_forest_opacity.setRange(0, 100)
         self.slider_national_forest_opacity.setValue(70)
@@ -482,7 +484,7 @@ class MainDialog(QDialog):
 
         # 森林地域 opacity
         forest_area_layout = QHBoxLayout()
-        forest_area_layout.addWidget(QLabel("森林地域:"))
+        forest_area_layout.addWidget(QLabel(_en("森林地域:")))
         self.slider_forest_area_opacity = QSlider(Qt.Horizontal)
         self.slider_forest_area_opacity.setRange(0, 100)
         self.slider_forest_area_opacity.setValue(50)
@@ -499,12 +501,12 @@ class MainDialog(QDialog):
         layout.addWidget(kokudo_opacity_group)
 
         # 森林計画図の透過度設定
-        forest_plan_opacity_group = QGroupBox("森林計画図")
+        forest_plan_opacity_group = QGroupBox(_en("森林計画図"))
         forest_plan_opacity_layout = QVBoxLayout(forest_plan_opacity_group)
 
         # 林班 opacity
         rinpan_layout = QHBoxLayout()
-        rinpan_layout.addWidget(QLabel("林班:"))
+        rinpan_layout.addWidget(QLabel(_en("林班:")))
         self.slider_rinpan_opacity = QSlider(Qt.Horizontal)
         self.slider_rinpan_opacity.setRange(0, 100)
         self.slider_rinpan_opacity.setValue(70)
@@ -520,7 +522,7 @@ class MainDialog(QDialog):
 
         # 小班 opacity
         shohan_layout = QHBoxLayout()
-        shohan_layout.addWidget(QLabel("小班:"))
+        shohan_layout.addWidget(QLabel(_en("小班:")))
         self.slider_shohan_opacity = QSlider(Qt.Horizontal)
         self.slider_shohan_opacity.setRange(0, 100)
         self.slider_shohan_opacity.setValue(70)
@@ -605,19 +607,19 @@ class MainDialog(QDialog):
         """Load prefectures into combo boxes."""
         for combo in [self.pref_combo_rinnya, self.pref_combo_kokudo]:
             combo.clear()
-            combo.addItem("-- 選択してください --", "")
+            combo.addItem(_en("-- 選択してください --"), "")
             for code, name in self.data_manager.get_prefectures():
-                combo.addItem(f"{name} ({code})", code)
+                combo.addItem(_en(f"{name} ({code})"), code)
 
         # Forest plan combo - only show available prefectures
         self.pref_combo_forest_plan.clear()
-        self.pref_combo_forest_plan.addItem("-- 選択してください --", "")
+        self.pref_combo_forest_plan.addItem(_en("-- 選択してください --"), "")
         available_prefs = self.loader.FOREST_PLAN_AVAILABLE
         for code, name in self.data_manager.get_prefectures():
             if code in available_prefs:
                 plan_info = self.loader.FOREST_PLAN_DATA.get(code, {})
                 size_mb = plan_info.get('size_mb', 0)
-                self.pref_combo_forest_plan.addItem(f"{name} ({size_mb}MB)", code)
+                self.pref_combo_forest_plan.addItem(_en(f"{name} ({size_mb}MB)"), code)
 
     def detect_current_location(self, tab_type: str):
         """Detect prefecture from current map view."""
@@ -656,10 +658,10 @@ class MainDialog(QDialog):
                 location_info += f" {location_name}"
 
             if 'tree_species' in available:
-                self.rinnya_pref_note.setText(f"※ {location_info}")
+                self.rinnya_pref_note.setText(_en(f"※ {location_info}"))
                 self.rinnya_pref_note.setStyleSheet("color: #006400; font-size: 10px;")
             else:
-                self.rinnya_pref_note.setText(f"※ {location_info}（樹種ポリゴン未対応）")
+                self.rinnya_pref_note.setText(_en(f"※ {location_info}（樹種ポリゴン未対応）"))
                 self.rinnya_pref_note.setStyleSheet("color: #B22222; font-size: 10px;")
 
             # Store detected location for region matching
@@ -675,7 +677,7 @@ class MainDialog(QDialog):
             log_info("現在地検出完了")
         else:
             log_info("逆ジオコーディング失敗")
-            QMessageBox.warning(self, "検出失敗", "都道府県を検出できませんでした。")
+            QMessageBox.warning(self, _en("検出失敗"), _en("都道府県を検出できませんでした。"))
 
     def _sync_all_pref_combos(self, pref_code: str):
         """Sync all prefecture combo boxes to the same prefecture."""
@@ -785,7 +787,7 @@ class MainDialog(QDialog):
         if not pref_code:
             self.rinnya_pref_note.setText("")
             self.cb_tree_species.setEnabled(True)
-            self.cb_tree_species.setText("樹種ポリゴン")
+            self.cb_tree_species.setText(_en("樹種ポリゴン"))
             self._clear_region_list()
             return
 
@@ -798,16 +800,16 @@ class MainDialog(QDialog):
         pref_name = self.data_manager.get_prefecture_name(pref_code)
 
         if 'tree_species' in available:
-            self.rinnya_pref_note.setText(f"※ {pref_name}は樹種ポリゴン対応済み")
+            self.rinnya_pref_note.setText(_en(f"※ {pref_name}は樹種ポリゴン対応済み"))
             self.rinnya_pref_note.setStyleSheet("color: #006400; font-size: 10px;")
             self.cb_tree_species.setEnabled(True)
-            self.cb_tree_species.setText("樹種ポリゴン")
+            self.cb_tree_species.setText(_en("樹種ポリゴン"))
         else:
-            self.rinnya_pref_note.setText(f"※ {pref_name}は樹種ポリゴン未対応")
+            self.rinnya_pref_note.setText(_en(f"※ {pref_name}は樹種ポリゴン未対応"))
             self.rinnya_pref_note.setStyleSheet("color: #B22222; font-size: 10px;")
             self.cb_tree_species.setEnabled(False)
             self.cb_tree_species.setChecked(False)
-            self.cb_tree_species.setText("樹種ポリゴン（未対応）")
+            self.cb_tree_species.setText(_en("樹種ポリゴン（未対応）"))
 
         # Update tile checkboxes
         self._update_tile_checkboxes(pref_code)
@@ -817,19 +819,19 @@ class MainDialog(QDialog):
         pref_tiles = self.loader.TILE_URLS.get(pref_code, {})
 
         if 'dem' in pref_tiles or 'dem_rgb' in pref_tiles:
-            self.cb_dem.setText("DEM - 林野庁データ")
+            self.cb_dem.setText(_en("DEM - 林野庁データ"))
         else:
-            self.cb_dem.setText("DEM - 国土地理院データ")
+            self.cb_dem.setText(_en("DEM - 国土地理院データ"))
 
         if 'cs_map' in pref_tiles:
-            self.cb_cs_map.setText("CS立体図 - 林野庁データ")
+            self.cb_cs_map.setText(_en("CS立体図 - 林野庁データ"))
         else:
-            self.cb_cs_map.setText("CS立体図（陰影起伏図）- 国土地理院")
+            self.cb_cs_map.setText(_en("CS立体図（陰影起伏図）- 国土地理院"))
 
         if 'slope' in pref_tiles:
-            self.cb_slope.setText("傾斜区分図 - 林野庁データ")
+            self.cb_slope.setText(_en("傾斜区分図 - 林野庁データ"))
         else:
-            self.cb_slope.setText("傾斜区分図 - 国土地理院データ")
+            self.cb_slope.setText(_en("傾斜区分図 - 国土地理院データ"))
 
     def on_forest_plan_pref_changed(self, index):
         """Prefecture changed for forest plan tab."""
@@ -842,7 +844,7 @@ class MainDialog(QDialog):
         plan_name = plan_info.get('name', '')
         size_mb = plan_info.get('size_mb', 0)
 
-        self.forest_plan_pref_note.setText(f"※ {plan_name} ({size_mb}MB)")
+        self.forest_plan_pref_note.setText(_en(f"※ {plan_name} ({size_mb}MB)"))
         self.forest_plan_pref_note.setStyleSheet("color: #006400; font-size: 10px;")
 
     def on_tree_format_changed(self, index):
@@ -867,16 +869,16 @@ class MainDialog(QDialog):
         """Fetch available GeoPackage regions for selected prefecture."""
         pref_code = self.pref_combo_rinnya.currentData()
         if not pref_code:
-            QMessageBox.warning(self, "選択エラー", "都道府県を選択してください。")
+            QMessageBox.warning(self, _en("選択エラー"), _en("都道府県を選択してください。"))
             return
 
         # Check if prefecture has tree species data
         available = self.data_manager.get_available_data(pref_code)
         if 'tree_species' not in available:
-            QMessageBox.warning(self, "未対応", "この都道府県は樹種ポリゴンに対応していません。")
+            QMessageBox.warning(self, _en("未対応"), _en("この都道府県は樹種ポリゴンに対応していません。"))
             return
 
-        self.progress_label.setText("森林計画区一覧を取得中...")
+        self.progress_label.setText(_en("森林計画区一覧を取得中..."))
         self.btn_fetch_regions.setEnabled(False)
         self.repaint()
 
@@ -890,8 +892,8 @@ class MainDialog(QDialog):
         self.progress_label.setText("")
 
         if not regions:
-            QMessageBox.warning(self, "取得失敗",
-                f"森林計画区一覧を取得できませんでした。\n{self.loader.last_error}")
+            QMessageBox.warning(self, _en("取得失敗"),
+                _en(f"森林計画区一覧を取得できませんでした。\n{self.loader.last_error}"))
             return
 
         # Clear previous list
@@ -909,7 +911,7 @@ class MainDialog(QDialog):
             else:
                 label = name
 
-            cb = QCheckBox(label)
+            cb = QCheckBox(_en(label))
             cb.setProperty('url', url)
             cb.setProperty('name', name)
             cb.setChecked(True)  # Default checked
@@ -958,7 +960,7 @@ class MainDialog(QDialog):
     def _update_progress(self, message: str):
         """Update progress label and process events."""
         from qgis.PyQt.QtWidgets import QApplication
-        self.progress_label.setText(message)
+        self.progress_label.setText(_en(message))
         self.repaint()
         QApplication.processEvents()
 
@@ -966,7 +968,7 @@ class MainDialog(QDialog):
         """Download Forest Agency data."""
         pref_code = self.pref_combo_rinnya.currentData()
         if not pref_code:
-            QMessageBox.warning(self, "選択エラー", "都道府県を選択してください。")
+            QMessageBox.warning(self, _en("選択エラー"), _en("都道府県を選択してください。"))
             return
 
         selected = []
@@ -980,7 +982,7 @@ class MainDialog(QDialog):
             selected.append('slope')
 
         if not selected:
-            QMessageBox.warning(self, "選択エラー", "取得するデータを選択してください。")
+            QMessageBox.warning(self, _en("選択エラー"), _en("取得するデータを選択してください。"))
             return
 
         extent = self._get_current_extent_wgs84()
@@ -998,7 +1000,7 @@ class MainDialog(QDialog):
 
         for data_type in selected:
             data_name = self.loader.DATA_NAMES.get(data_type, data_type)
-            self.progress_label.setText(f"取得中: {data_name}...")
+            self.progress_label.setText(_en(f"取得中: {data_name}..."))
             self.repaint()
             QApplication.processEvents()
 
@@ -1031,7 +1033,7 @@ class MainDialog(QDialog):
         """Download National Land Information data."""
         pref_code = self.pref_combo_kokudo.currentData()
         if not pref_code:
-            QMessageBox.warning(self, "選択エラー", "都道府県を選択してください。")
+            QMessageBox.warning(self, _en("選択エラー"), _en("都道府県を選択してください。"))
             return
 
         selected = []
@@ -1041,7 +1043,7 @@ class MainDialog(QDialog):
             selected.append('forest_area')
 
         if not selected:
-            QMessageBox.warning(self, "選択エラー", "取得するデータを選択してください。")
+            QMessageBox.warning(self, _en("選択エラー"), _en("取得するデータを選択してください。"))
             return
 
         extent = self._get_current_extent_wgs84()
@@ -1056,7 +1058,7 @@ class MainDialog(QDialog):
 
         for data_type in selected:
             data_name = self.loader.DATA_NAMES.get(data_type, data_type)
-            self.progress_label.setText(f"取得中: {data_name}...")
+            self.progress_label.setText(_en(f"取得中: {data_name}..."))
             self.repaint()
             QApplication.processEvents()
 
@@ -1075,7 +1077,7 @@ class MainDialog(QDialog):
         """Download forest planning data (林班 or 小班)."""
         pref_code = self.pref_combo_forest_plan.currentData()
         if not pref_code:
-            QMessageBox.warning(self, "選択エラー", "都道府県を選択してください。")
+            QMessageBox.warning(self, _en("選択エラー"), _en("都道府県を選択してください。"))
             return
 
         # Determine selected type from radio button
@@ -1089,9 +1091,9 @@ class MainDialog(QDialog):
         size_mb = plan_info.get('size_mb', 0)
         if size_mb > 100:
             reply = QMessageBox.question(
-                self, "ダウンロード確認",
-                f"データサイズが約{size_mb}MBあります。\n"
-                "初回はダウンロードに時間がかかります。続行しますか？",
+                self, _en("ダウンロード確認"),
+                _en(f"データサイズが約{size_mb}MBあります。\n"
+                "初回はダウンロードに時間がかかります。続行しますか？"),
                 QMessageBox.Yes | QMessageBox.No
             )
             if reply == QMessageBox.No:
@@ -1108,7 +1110,7 @@ class MainDialog(QDialog):
 
         from qgis.PyQt.QtWidgets import QApplication
 
-        self.progress_label.setText(f"取得中: {data_name}...")
+        self.progress_label.setText(_en(f"取得中: {data_name}..."))
         self.repaint()
         QApplication.processEvents()
 
@@ -1131,8 +1133,8 @@ class MainDialog(QDialog):
         area = extent.width() * extent.height()
         if area > 0.25:
             reply = QMessageBox.question(
-                self, "範囲の確認",
-                "表示範囲が広いため、データ量が多くなる可能性があります。\n続行しますか？",
+                self, _en("範囲の確認"),
+                _en("表示範囲が広いため、データ量が多くなる可能性があります。\n続行しますか？"),
                 QMessageBox.Yes | QMessageBox.No
             )
             if reply == QMessageBox.No:
@@ -1145,10 +1147,10 @@ class MainDialog(QDialog):
             highway_types.append('path')
 
         if not highway_types:
-            QMessageBox.warning(self, "選択エラー", "取得する道路種別を選択してください。")
+            QMessageBox.warning(self, _en("選択エラー"), _en("取得する道路種別を選択してください。"))
             return
 
-        self.progress_label.setText("OSMデータを取得中...")
+        self.progress_label.setText(_en("OSMデータを取得中..."))
         self.btn_download_osm.setEnabled(False)
         self.repaint()
 
@@ -1176,7 +1178,7 @@ class MainDialog(QDialog):
             err = blocker.post(req, query.encode('utf-8'), forceRefresh=True)
 
             if err != QgsBlockingNetworkRequest.NoError:
-                QMessageBox.warning(self, "取得失敗", f"ネットワークエラー:\n{blocker.errorMessage()}")
+                QMessageBox.warning(self, _en("取得失敗"), _en(f"ネットワークエラー:\n{blocker.errorMessage()}"))
                 return
 
             content = bytes(blocker.reply().content())
@@ -1188,14 +1190,14 @@ class MainDialog(QDialog):
                 QgsProject.instance().addMapLayer(layer)
                 feature_count = layer.featureCount()
                 QMessageBox.information(
-                    self, "取得完了",
-                    f"OSM林道データを取得しました。\nフィーチャ数: {feature_count:,}"
+                    self, _en("取得完了"),
+                    _en(f"OSM林道データを取得しました。\nフィーチャ数: {feature_count:,}")
                 )
             else:
-                QMessageBox.warning(self, "取得失敗", "OSMデータの取得に失敗しました。")
+                QMessageBox.warning(self, _en("取得失敗"), _en("OSMデータの取得に失敗しました。"))
 
         except Exception as e:
-            QMessageBox.warning(self, "取得失敗", f"エラー:\n{str(e)}")
+            QMessageBox.warning(self, _en("取得失敗"), _en(f"エラー:\n{str(e)}"))
 
         self.progress_label.setText("")
         self.btn_download_osm.setEnabled(True)
@@ -1205,7 +1207,7 @@ class MainDialog(QDialog):
         from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsField
         from qgis.PyQt.QtCore import QMetaType
 
-        layer = QgsVectorLayer("LineString?crs=EPSG:4326", "OSM林道", "memory")
+        layer = QgsVectorLayer("LineString?crs=EPSG:4326", _en("OSM林道"), "memory")
         provider = layer.dataProvider()
 
         provider.addAttributes([
@@ -1255,11 +1257,11 @@ class MainDialog(QDialog):
             msg = "以下のレイヤを読み込みました:\n" + "\n".join(f"・{name}" for name in loaded_layers)
             if errors:
                 msg += "\n\n取得できなかったデータ:\n" + "\n".join(f"・{e}" for e in errors)
-            QMessageBox.information(self, "取得完了", msg)
+            QMessageBox.information(self, _en("取得完了"), _en(msg))
         elif errors:
-            QMessageBox.warning(self, "取得失敗", "データの取得に失敗しました:\n" + "\n".join(f"・{e}" for e in errors))
+            QMessageBox.warning(self, _en("取得失敗"), _en("データの取得に失敗しました:\n" + "\n".join(f"・{e}" for e in errors)))
         else:
-            QMessageBox.warning(self, "取得失敗", "データの取得に失敗しました。")
+            QMessageBox.warning(self, _en("取得失敗"), _en("データの取得に失敗しました。"))
 
     def _apply_opacity(self, data_type: str, opacity_percent: int):
         """Apply opacity to layers matching the data type."""
@@ -1283,7 +1285,7 @@ class MainDialog(QDialog):
         for layer in QgsProject.instance().mapLayers().values():
             layer_name = layer.name()
             for pattern in search_patterns:
-                if pattern in layer_name:
+                if matches_layer_name(layer_name, pattern):
                     layer.setOpacity(opacity)
                     layer.triggerRepaint()
                     break
@@ -1295,7 +1297,7 @@ class MainDialog(QDialog):
         color_key = self.combo_cs_color.currentData()
 
         for layer in QgsProject.instance().mapLayers().values():
-            if 'CS立体図' in layer.name() and isinstance(layer, QgsRasterLayer):
+            if matches_layer_name(layer.name(), 'CS立体図') and isinstance(layer, QgsRasterLayer):
                 self._set_raster_colorize(layer, color_key)
                 layer.triggerRepaint()
 

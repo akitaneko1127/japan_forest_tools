@@ -1,5 +1,7 @@
 # Japan Forest Tools
 
+[English documentation](README.en.md)
+
 日本の森林関連オープンデータのダウンロード・可視化QGISプラグイン
 
 ## 機能
@@ -24,9 +26,14 @@
 1. QGIS プラグインマネージャーから「Japan Forest Tools」を検索
 2. インストールをクリック
 
+## 表示言語
+
+QGISの表示言語が日本語の場合は日本語、それ以外の場合は英語で表示します。
+ツールバーのボタン名は「Japan Forest Tools」です。データの属性名や検索条件は変更しません。
+
 ## 使い方
 
-1. プラグインメニューから「Japan Forest Tools」→「森林データ取得」を選択
+1. プラグインメニューから「Japan Forest Tools」→「Japan Forest Tools」を選択
 2. 都道府県を選択
 3. 取得したいデータにチェックを入れて「選択データを取得」をクリック
 

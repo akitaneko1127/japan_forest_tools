@@ -3,6 +3,8 @@
 Japan Forest Tools - Forest Data Loader
 """
 
+from ..translation import translate as _en
+
 import os
 import json
 import shutil
@@ -219,7 +221,7 @@ class ForestDataLoader:
         blocker = QgsBlockingNetworkRequest()
         err = blocker.get(req, forceRefresh=True)
         if err != QgsBlockingNetworkRequest.NoError:
-            self.last_error = blocker.errorMessage()
+            self.last_error = _en(blocker.errorMessage())
             log_error(f"ネットワークエラー: {self.last_error} ({url})")
             return None
         return bytes(blocker.reply().content())
@@ -232,7 +234,7 @@ class ForestDataLoader:
         try:
             return json.loads(data.decode('utf-8'))
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
-            self.last_error = f"JSONパースエラー: {e}"
+            self.last_error = _en(f"JSONパースエラー: {e}")
             log_error(self.last_error)
             return None
 
@@ -254,15 +256,15 @@ class ForestDataLoader:
                 mb = received / (1024 * 1024)
                 if total > 0:
                     pct = received * 100 // total
-                    self._report_progress(f"{progress_prefix} {mb:.1f}MB ({pct}%)")
+                    self._report_progress(_en(f"{progress_prefix} {mb:.1f}MB ({pct}%)"))
                 else:
-                    self._report_progress(f"{progress_prefix} {mb:.1f}MB")
+                    self._report_progress(_en(f"{progress_prefix} {mb:.1f}MB"))
             reply.downloadProgress.connect(on_progress)
 
         loop.exec_()
 
         if reply.error():
-            self.last_error = reply.errorString()
+            self.last_error = _en(reply.errorString())
             log_error(f"ダウンロードエラー: {self.last_error} ({url})")
             reply.deleteLater()
             return 0
@@ -289,7 +291,7 @@ class ForestDataLoader:
         self.last_error = ""
 
         if pref_code not in self.KNOWN_DATASETS:
-            self.last_error = "この都道府県はG空間情報センターにデータセットがありません"
+            self.last_error = _en("この都道府県はG空間情報センターにデータセットがありません")
             return []
 
         dataset_info = self.KNOWN_DATASETS[pref_code]
@@ -303,7 +305,7 @@ class ForestDataLoader:
             return []
 
         if not data.get('success'):
-            self.last_error = "CKAN APIエラー"
+            self.last_error = _en("CKAN APIエラー")
             return []
 
         resources = data.get('result', {}).get('resources', [])
@@ -352,7 +354,7 @@ class ForestDataLoader:
         if cache_path:
             log_info(f"キャッシュ使用: {cache_path}")
             layer_name = f"{self.DATA_NAMES.get(data_type, data_type)}_{pref_code}"
-            layer = QgsVectorLayer(cache_path, layer_name, "ogr")
+            layer = QgsVectorLayer(cache_path, _en(layer_name), "ogr")
             if layer.isValid():
                 # Apply extent filter if provided
                 if extent:
@@ -391,7 +393,7 @@ class ForestDataLoader:
                     if extracted:
                         log_info(f"展開完了: {extracted}")
                         layer_name = f"{self.DATA_NAMES.get(data_type, data_type)}_{pref_code}"
-                        layer = QgsVectorLayer(extracted, layer_name, "ogr")
+                        layer = QgsVectorLayer(extracted, _en(layer_name), "ogr")
                         if layer.isValid():
                             # Apply extent filter if provided
                             if extent:
@@ -401,7 +403,7 @@ class ForestDataLoader:
                                 return layer
             except Exception as e:
                 log_error(f"エラー: {str(e)} - {url}")
-                self.last_error = str(e)
+                self.last_error = _en(str(e))
                 continue
 
         log_error(f"国土数値情報取得失敗: {self.last_error}")
@@ -427,7 +429,7 @@ class ForestDataLoader:
         log_info(f"森林計画図取得開始: pref={pref_code}, type={data_type}")
 
         if pref_code not in self.FOREST_PLAN_DATA:
-            self.last_error = "この都道府県の森林計画図データは未対応です"
+            self.last_error = _en("この都道府県の森林計画図データは未対応です")
             log_error(self.last_error)
             return None
 
@@ -471,15 +473,15 @@ class ForestDataLoader:
                     if shp_files:
                         log_info(f"展開完了: {len(shp_files)}個のShapefile")
                     else:
-                        self.last_error = "ZIPファイルにShapefileが含まれていません"
+                        self.last_error = _en("ZIPファイルにShapefileが含まれていません")
                         return None
             except Exception as e:
-                self.last_error = str(e)
+                self.last_error = _en(str(e))
                 log_error(f"エラー: {self.last_error}")
                 return None
 
         if not shp_files:
-            self.last_error = "Shapefileが見つかりません"
+            self.last_error = _en("Shapefileが見つかりません")
             return None
 
         log_info(f"全Shapefile数: {len(shp_files)}")
@@ -537,7 +539,7 @@ class ForestDataLoader:
         log_info(f"森林計画図取得（林班・小班両方）: pref={pref_code}")
 
         if pref_code not in self.FOREST_PLAN_DATA:
-            self.last_error = "この都道府県の森林計画図データは未対応です"
+            self.last_error = _en("この都道府県の森林計画図データは未対応です")
             return {}
 
         plan_info = self.FOREST_PLAN_DATA[pref_code]
@@ -568,12 +570,12 @@ class ForestDataLoader:
                     os.remove(zip_path)
                     shp_files = self._find_shapefiles(cache_dir)
             except Exception as e:
-                self.last_error = str(e)
+                self.last_error = _en(str(e))
                 log_error(f"エラー: {self.last_error}")
                 return {}
 
         if not shp_files:
-            self.last_error = "Shapefileが見つかりません"
+            self.last_error = _en("Shapefileが見つかりません")
             return {}
 
         log_info(f"全Shapefile数: {len(shp_files)}")
@@ -613,7 +615,7 @@ class ForestDataLoader:
                 result['forest_plan_rinpan'] = rinpan_layer
 
         if not result:
-            self.last_error = "表示範囲にデータがありません"
+            self.last_error = _en("表示範囲にデータがありません")
 
         return result
 
@@ -691,7 +693,7 @@ class ForestDataLoader:
             return None
 
         uri = f"Polygon?crs={crs.authid()}"
-        mem_layer = QgsVectorLayer(uri, layer_name, "memory")
+        mem_layer = QgsVectorLayer(uri, _en(layer_name), "memory")
         mem_provider = mem_layer.dataProvider()
 
         if fields:
@@ -986,7 +988,7 @@ class ForestDataLoader:
                 continue
 
         if not all_features:
-            self.last_error = "表示範囲にデータがありません"
+            self.last_error = _en("表示範囲にデータがありません")
             return None
 
         log_info(f"合計フィーチャ数（集約前）: {len(all_features)}")
@@ -999,7 +1001,7 @@ class ForestDataLoader:
         # Create memory layer
         geom_type = 'Polygon'
         uri = f"{geom_type}?crs={layer_crs.authid()}"
-        mem_layer = QgsVectorLayer(uri, layer_name, "memory")
+        mem_layer = QgsVectorLayer(uri, _en(layer_name), "memory")
         mem_provider = mem_layer.dataProvider()
 
         if fields:
@@ -1167,7 +1169,7 @@ class ForestDataLoader:
         log_info(f"範囲内フィーチャ数: {feature_count}")
 
         if feature_count == 0:
-            self.last_error = "表示範囲にデータがありません"
+            self.last_error = _en("表示範囲にデータがありません")
             return None
 
         # Create memory layer with filtered features (prevents freeze with large datasets)
@@ -1175,7 +1177,7 @@ class ForestDataLoader:
         geom_type_str = ['Point', 'LineString', 'Polygon'][geom_type] if geom_type < 3 else 'Polygon'
 
         uri = f"{geom_type_str}?crs={layer_crs.authid()}"
-        mem_layer = QgsVectorLayer(uri, layer_name, "memory")
+        mem_layer = QgsVectorLayer(uri, _en(layer_name), "memory")
         mem_provider = mem_layer.dataProvider()
 
         # Copy fields
@@ -1227,7 +1229,7 @@ class ForestDataLoader:
         log_info(f"フィルター後のフィーチャ数: {feature_count}")
 
         if feature_count == 0:
-            self.last_error = "表示範囲にデータがありません"
+            self.last_error = _en("表示範囲にデータがありません")
             log_error(self.last_error)
             return None
 
@@ -1237,7 +1239,7 @@ class ForestDataLoader:
 
         # Build memory layer URI with fields
         uri = f"{geom_type_str}?crs={layer_crs.authid()}"
-        mem_layer = QgsVectorLayer(uri, layer_name, "memory")
+        mem_layer = QgsVectorLayer(uri, _en(layer_name), "memory")
         mem_provider = mem_layer.dataProvider()
 
         # Copy fields
@@ -1330,7 +1332,7 @@ class ForestDataLoader:
                 'outline_color': '#333333',
                 'outline_width': '0.2'
             })
-            category = QgsRendererCategory(value, symbol, value)
+            category = QgsRendererCategory(value, symbol, _en(value))
             categories.append(category)
 
         if categories:
@@ -1349,7 +1351,7 @@ class ForestDataLoader:
 
         total_files = len(gpkg_urls)
         log_info(f"GeoPackageダウンロード開始: {total_files}ファイル")
-        self._report_progress(f"樹種ポリゴン: {total_files}ファイルを確認中...")
+        self._report_progress(_en(f"樹種ポリゴン: {total_files}ファイルを確認中..."))
 
         all_features = []
         layer_crs = None
@@ -1362,7 +1364,7 @@ class ForestDataLoader:
             # Stop if we have enough data
             if files_with_data >= max_files_with_data:
                 log_info(f"十分なデータを取得したため終了 ({files_with_data}ファイル)")
-                self._report_progress(f"樹種ポリゴン: 十分なデータを取得しました")
+                self._report_progress(_en(f"樹種ポリゴン: 十分なデータを取得しました"))
                 break
 
             # Stop if total limit reached
@@ -1376,7 +1378,7 @@ class ForestDataLoader:
 
             progress_msg = f"樹種ポリゴン: ダウンロード中 ({i+1}/{total_files}) {filename}"
             log_info(f"ダウンロード中 ({i+1}/{total_files}): {url[-50:]}...")
-            self._report_progress(progress_msg)
+            self._report_progress(_en(progress_msg))
 
             try:
                 # Download to temp file with progress
@@ -1391,7 +1393,7 @@ class ForestDataLoader:
                         log_error(f"ダウンロード失敗: {url}")
                         continue
 
-                    self._report_progress(f"樹種ポリゴン: 読み込み中 ({i+1}/{total_files})...")
+                    self._report_progress(_en(f"樹種ポリゴン: 読み込み中 ({i+1}/{total_files})..."))
 
                     # Load as vector layer
                     temp_layer = QgsVectorLayer(temp_path, "temp", "ogr")
@@ -1430,7 +1432,7 @@ class ForestDataLoader:
                         # Process events periodically
                         if feature_count % 1000 == 0:
                             self._report_progress(
-                                f"樹種ポリゴン: フィーチャ読み込み中 ({feature_count:,}件)..."
+                                _en(f"樹種ポリゴン: フィーチャ読み込み中 ({feature_count:,}件)...")
                             )
 
                         # Stop if too many features
@@ -1448,7 +1450,7 @@ class ForestDataLoader:
                         files_with_data += 1
                         log_info(f"  {len(features)}フィーチャ取得 (累計: {len(all_features)})")
                         self._report_progress(
-                            f"樹種ポリゴン: {len(features):,}件取得 (累計: {len(all_features):,}件)"
+                            _en(f"樹種ポリゴン: {len(features):,}件取得 (累計: {len(all_features):,}件)")
                         )
                     else:
                         log_info(f"  表示範囲外のためスキップ")
@@ -1456,7 +1458,7 @@ class ForestDataLoader:
                     # Check total limit
                     if len(all_features) >= 50000:
                         log_info(f"合計フィーチャ数制限に達したため終了")
-                        self._report_progress("樹種ポリゴン: フィーチャ数上限に達しました")
+                        self._report_progress(_en("樹種ポリゴン: フィーチャ数上限に達しました"))
                         reached_limit = True
                         break
 
@@ -1472,19 +1474,19 @@ class ForestDataLoader:
                 continue
 
         if not all_features:
-            self.last_error = "表示範囲にデータがありません"
+            self.last_error = _en("表示範囲にデータがありません")
             log_error(self.last_error)
             self._report_progress("")
             return None
 
         log_info(f"合計{len(all_features)}フィーチャをマージ")
-        self._report_progress(f"樹種ポリゴン: レイヤ作成中 ({len(all_features):,}件)...")
+        self._report_progress(_en(f"樹種ポリゴン: レイヤ作成中 ({len(all_features):,}件)..."))
 
         # Create memory layer
         geom_type = 'Polygon'  # Tree species data is polygon
         uri = f"{geom_type}?crs={layer_crs.authid()}"
         layer_name = f"樹種ポリゴン_{pref_code}"
-        mem_layer = QgsVectorLayer(uri, layer_name, "memory")
+        mem_layer = QgsVectorLayer(uri, _en(layer_name), "memory")
         mem_provider = mem_layer.dataProvider()
 
         # Copy fields
@@ -1493,17 +1495,17 @@ class ForestDataLoader:
             mem_layer.updateFields()
 
         # Add features in batches to prevent freeze
-        self._report_progress(f"樹種ポリゴン: データ追加中...")
+        self._report_progress(_en(f"樹種ポリゴン: データ追加中..."))
         batch_size = 5000
         for start in range(0, len(all_features), batch_size):
             end = min(start + batch_size, len(all_features))
             mem_provider.addFeatures(all_features[start:end])
-            self._report_progress(f"樹種ポリゴン: データ追加中 ({end:,}/{len(all_features):,}件)")
+            self._report_progress(_en(f"樹種ポリゴン: データ追加中 ({end:,}/{len(all_features):,}件)"))
 
         mem_layer.updateExtents()
 
         log_info(f"メモリレイヤ作成完了: {len(all_features)}フィーチャ")
-        self._report_progress(f"樹種ポリゴン: スタイル適用中...")
+        self._report_progress(_en(f"樹種ポリゴン: スタイル適用中..."))
 
         # Apply categorized style
         self._apply_categorized_style(mem_layer)
@@ -1546,7 +1548,7 @@ class ForestDataLoader:
         elif data_type in ['dem', 'cs_map', 'slope']:
             return self._add_rinnya_tile_layer(data_type, pref_code)
         else:
-            self.last_error = f"不明なデータタイプ: {data_type}"
+            self.last_error = _en(f"不明なデータタイプ: {data_type}")
             return None
 
     def _download_tree_species(self, pref_code: str, extent=None, user_format: str = None, selected_urls: list = None):
@@ -1572,7 +1574,7 @@ class ForestDataLoader:
             return self._download_and_merge_gpkg(selected_urls, pref_code, extent)
 
         if pref_code not in self.KNOWN_DATASETS:
-            self.last_error = "この都道府県はG空間情報センターにデータセットがありません"
+            self.last_error = _en("この都道府県はG空間情報センターにデータセットがありません")
             log_error(f"未対応都道府県: {pref_code} (G空間情報センターにデータセットなし)")
             return None
 
@@ -1595,7 +1597,7 @@ class ForestDataLoader:
                 return None
 
             if not data.get('success'):
-                self.last_error = "CKAN APIエラー"
+                self.last_error = _en("CKAN APIエラー")
                 log_error(f"CKAN API失敗: {data}")
                 return None
 
@@ -1678,7 +1680,7 @@ class ForestDataLoader:
 
             # Last resort: Compressed files (requires library)
             if not compressed_url:
-                self.last_error = "ダウンロードURLが見つかりません"
+                self.last_error = _en("ダウンロードURLが見つかりません")
                 log_error("リソースにGeoPackage/ベクトルタイルが見つかりません")
                 return None
 
@@ -1707,19 +1709,19 @@ class ForestDataLoader:
                     if extracted:
                         file_path = extracted
                     else:
-                        self.last_error = "7z展開に失敗しました（7-Zipがインストールされていない可能性があります）"
+                        self.last_error = _en("7z展開に失敗しました（7-Zipがインストールされていない可能性があります）")
                         return None
                 elif file_format == 'zip':
                     extracted = self._extract_rinnya_zip(file_path, pref_code)
                     if extracted:
                         file_path = extracted
                     else:
-                        self.last_error = "ZIP展開に失敗しました"
+                        self.last_error = _en("ZIP展開に失敗しました")
                         return None
 
                 log_info(f"ダウンロード成功: {file_path}")
                 layer_name = f"樹種ポリゴン_{pref_code}"
-                layer = QgsVectorLayer(file_path, layer_name, "ogr")
+                layer = QgsVectorLayer(file_path, _en(layer_name), "ogr")
 
                 if layer.isValid():
                     # Apply extent filter if provided
@@ -1744,12 +1746,12 @@ class ForestDataLoader:
 
                     return layer
                 else:
-                    self.last_error = "レイヤの読み込みに失敗しました"
+                    self.last_error = _en("レイヤの読み込みに失敗しました")
                     log_error(f"無効なレイヤ: {file_path}")
 
         except Exception as e:
             log_error(f"エラー: {str(e)}")
-            self.last_error = str(e)
+            self.last_error = _en(str(e))
 
         log_error(f"樹種ポリゴン取得失敗: {self.last_error}")
         return None
@@ -1774,17 +1776,17 @@ class ForestDataLoader:
             from qgis.PyQt.QtWidgets import QMessageBox
             reply = QMessageBox.question(
                 None,
-                "ライブラリのインストール確認",
-                "この都道府県のデータは7z形式で圧縮されています。\n"
+                _en("ライブラリのインストール確認"),
+                _en("この都道府県のデータは7z形式で圧縮されています。\n"
                 "展開するために「py7zr」ライブラリのインストールが必要です。\n\n"
                 "インストールには時間がかかる場合があります（1〜3分）。\n\n"
-                "インストールしてもよろしいですか？",
+                "インストールしてもよろしいですか？"),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No
             )
             if reply != QMessageBox.Yes:
                 log_info("ユーザーがライブラリインストールをキャンセルしました")
-                self.last_error = "ライブラリのインストールがキャンセルされました"
+                self.last_error = _en("ライブラリのインストールがキャンセルされました")
                 return False
 
         # Try to install py7zr
@@ -2025,7 +2027,7 @@ class ForestDataLoader:
         uri = f"type=xyz&url={tile_url}&zmin=0&zmax=18"
         layer_name = f"樹種ポリゴン_{pref_code}"
 
-        layer = QgsVectorTileLayer(uri, layer_name)
+        layer = QgsVectorTileLayer(uri, _en(layer_name))
 
         if layer.isValid():
             log_info("ベクトルタイルレイヤ作成成功")
@@ -2060,7 +2062,7 @@ class ForestDataLoader:
             return layer
         else:
             log_error("ベクトルタイルレイヤ作成失敗")
-            self.last_error = "ベクトルタイルレイヤの作成に失敗しました"
+            self.last_error = _en("ベクトルタイルレイヤの作成に失敗しました")
             return None
 
     def _apply_style_from_json(self, layer, style_url: str) -> bool:
@@ -2095,7 +2097,7 @@ class ForestDataLoader:
 
                 if layer_type == 'fill':
                     style = QgsVectorTileBasicRendererStyle()
-                    style.setStyleName(layer_id)
+                    style.setStyleName(_en(layer_id))
                     style.setLayerName(source_layer)
                     style.setGeometryType(QgsWkbTypes.PolygonGeometry)
                     style.setMinZoomLevel(int(layer_def.get('minzoom', 0)))
@@ -2134,7 +2136,7 @@ class ForestDataLoader:
 
                 elif layer_type == 'line':
                     style = QgsVectorTileBasicRendererStyle()
-                    style.setStyleName(layer_id)
+                    style.setStyleName(_en(layer_id))
                     style.setLayerName(source_layer)
                     style.setGeometryType(QgsWkbTypes.LineGeometry)
                     style.setMinZoomLevel(layer_def.get('minzoom', 0))
@@ -2266,7 +2268,7 @@ class ForestDataLoader:
 
         for name, code, color in tree_styles:
             style = QgsVectorTileBasicRendererStyle()
-            style.setStyleName(name)
+            style.setStyleName(_en(name))
             style.setLayerName('')  # Match all layers in tile
             style.setGeometryType(QgsWkbTypes.PolygonGeometry)
             style.setEnabled(True)
@@ -2289,7 +2291,7 @@ class ForestDataLoader:
 
         # Default style (catch-all for any unmatched polygons)
         default_style = QgsVectorTileBasicRendererStyle()
-        default_style.setStyleName('その他')
+        default_style.setStyleName(_en('その他'))
         default_style.setLayerName('')
         default_style.setGeometryType(QgsWkbTypes.PolygonGeometry)
         default_style.setEnabled(True)
@@ -2351,7 +2353,7 @@ class ForestDataLoader:
                 is_gsi = True
                 log_info("国土地理院陰影起伏図を使用します（CS立体図の代替）")
             else:
-                self.last_error = f"この都道府県では{self.DATA_NAMES.get(data_type, data_type)}は利用できません"
+                self.last_error = _en(f"この都道府県では{self.DATA_NAMES.get(data_type, data_type)}は利用できません")
                 log_error(self.last_error)
                 return None
 
@@ -2373,7 +2375,7 @@ class ForestDataLoader:
             with os.fdopen(fd, 'w', encoding='utf-8') as f:
                 f.write(gdal_xml)
 
-            layer = QgsRasterLayer(xml_path, layer_name)
+            layer = QgsRasterLayer(xml_path, _en(layer_name))
 
             if layer.isValid():
                 log_info(f"タイルレイヤ作成成功: {layer_name}")
@@ -2387,12 +2389,12 @@ class ForestDataLoader:
                 # Fallback to standard XYZ method
                 log_info("GDAL WMS失敗、標準XYZ方式にフォールバック")
                 uri = f"type=xyz&url={tile_url}&zmin=2&zmax={actual_zmax}"
-                layer = QgsRasterLayer(uri, layer_name, "wms")
+                layer = QgsRasterLayer(uri, _en(layer_name), "wms")
                 if layer.isValid():
                     QgsProject.instance().addMapLayer(layer)
                     return layer
                 else:
-                    self.last_error = "タイルレイヤの作成に失敗しました"
+                    self.last_error = _en("タイルレイヤの作成に失敗しました")
                     log_error(self.last_error)
                     return None
         finally:
@@ -2573,7 +2575,7 @@ class ForestDataLoader:
         if not layer_name:
             layer_name = os.path.splitext(os.path.basename(file_path))[0]
 
-        layer = QgsVectorLayer(file_path, layer_name, "ogr")
+        layer = QgsVectorLayer(file_path, _en(layer_name), "ogr")
         if layer.isValid():
             QgsProject.instance().addMapLayer(layer)
             return layer_name

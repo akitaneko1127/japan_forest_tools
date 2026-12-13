@@ -6,6 +6,8 @@ Copyright (C) 2026 Link Field
 License: GPL-3.0
 """
 
+from .translation import translate as _en
+
 import os
 from qgis.PyQt.QtWidgets import QAction
 from qgis.PyQt.QtCore import Qt, QSettings, QTranslator, QCoreApplication
@@ -44,9 +46,9 @@ class JapanForestTools:
 
     def initGui(self):
         """Initialize the GUI elements."""
-        self.action_main = QAction("森林データ取得", self.iface.mainWindow())
+        self.action_main = QAction("Japan Forest Tools", self.iface.mainWindow())
         self.action_main.triggered.connect(self.run)
-        self.action_main.setStatusTip("森林関連オープンデータのダウンロード・読込")
+        self.action_main.setStatusTip(_en("森林関連オープンデータのダウンロード・読込"))
         self.toolbar.addAction(self.action_main)
         self.iface.addPluginToMenu(self.menu, self.action_main)
         self.actions.append(self.action_main)
